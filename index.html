@@ -10,6 +10,10 @@
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pace-js@latest/pace.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pace-js@latest/pace-theme-default.min.css">
 </head>
 
 <body>
@@ -23,6 +27,10 @@
   <div class="cursor"></div>
   <div class="cursor-follower"></div>
 
+  <div id="preloader">
+    <div id="loader"></div>
+  </div>
+
   <!-- Header -->
   <header>
     <div class="logo">MindDev</div>
@@ -31,52 +39,62 @@
       <a href="#servicios">Servicios</a>
       <a href="#contacto">Contacto</a>
     </nav>
+
+    <div class="bars__menu">
+      <span class="line1__bars-menu"></span>
+      <span class="line2__bars-menu"></span>
+      <span class="line3__bars-menu"></span>
+    </div>
+
   </header>
 
-  <!-- Hero -->
-  <section id="inicio" class="hero">
-    <h1>Bienvenido al Reto Trainee Frontend</h1>
-    <p>Demuestra tus habilidades en HTML, CSS y JavaScript con diseño moderno y animaciones profesionales</p>
-    <button class="hero-btn" id="verMasBtn">Ver más</button>
-  </section>
+  <main>
+    <!-- Hero -->
+    <section id="inicio" class="hero">
+      <h1>Bienvenido al Reto Trainee Frontend</h1>
+      <p>Demuestra tus habilidades en HTML, CSS y JavaScript con diseño moderno y animaciones profesionales</p>
+      <button class="hero-btn" id="verMasBtn">Ver más</button>
+    </section>
 
-  <!-- Servicios -->
-  <section id="servicios" class="servicios">
-    <h2>Nuestros Servicios</h2>
-    <div class="grid">
-      <div class="card">
-        <div class="icon">💻</div>
-        <h3>Desarrollo Web</h3>
-        <p>Construimos sitios modernos, responsivos y optimizados para ofrecer la mejor experiencia.</p>
+    <!-- Servicios -->
+    <section id="servicios" class="servicios">
+      <h2>Nuestros Servicios</h2>
+      <div class="grid">
+        <div class="card">
+          <div class="icon">💻</div>
+          <h3>Desarrollo Web</h3>
+          <p>Construimos sitios modernos, responsivos y optimizados para ofrecer la mejor experiencia.</p>
+        </div>
+        <div class="card">
+          <div class="icon">🎨</div>
+          <h3>Diseño UI/UX</h3>
+          <p>Creamos experiencias visuales atractivas, intuitivas y centradas en el usuario.</p>
+        </div>
+        <div class="card">
+          <div class="icon">🚀</div>
+          <h3>Optimización</h3>
+          <p>Maximizamos el rendimiento y velocidad de carga para resultados excepcionales.</p>
+        </div>
       </div>
-      <div class="card">
-        <div class="icon">🎨</div>
-        <h3>Diseño UI/UX</h3>
-        <p>Creamos experiencias visuales atractivas, intuitivas y centradas en el usuario.</p>
-      </div>
-      <div class="card">
-        <div class="icon">🚀</div>
-        <h3>Optimización</h3>
-        <p>Maximizamos el rendimiento y velocidad de carga para resultados excepcionales.</p>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Contacto -->
-  <section id="contacto" class="contacto">
-    <h2>Contáctanos</h2>
-    <form id="contactForm">
-      <input type="text" id="nombre" placeholder="Nombre completo" />
-      <input type="email" id="correo" placeholder="Correo electrónico" />
-      <textarea id="mensaje" placeholder="Tu mensaje"></textarea>
-      <button type="submit">Enviar Mensaje</button>
-    </form>
-  </section>
+    <!-- Contacto -->
+    <section id="contacto" class="contacto">
+      <h2>Contáctanos</h2>
+      <form id="contactForm">
+        <input type="text" id="nombre" placeholder="Nombre completo" />
+        <input type="email" id="correo" placeholder="Correo electrónico" />
+        <textarea id="mensaje" placeholder="Tu mensaje"></textarea>
+        <button type="submit">Enviar Mensaje</button>
+      </form>
+    </section>
 
-  <!-- Footer -->
-  <footer>
-    © 2025 MindDev Perú - Julian Pinto
-  </footer>
+    <!-- Footer -->
+    <footer>
+      © 2025 MindDev Perú - Julian Pinto
+    </footer>
+  </main>
+
   <script src="/js/main.js"></script>
 </body>
 
