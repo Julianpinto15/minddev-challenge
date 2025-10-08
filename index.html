@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reto Trainee Frontend - MindDev Perú</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+</head>
+
+<body>
+  <!-- Animated Background -->
+  <div class="bg-animated">
+    <div class="gradient-orb orb-1"></div>
+    <div class="gradient-orb orb-2"></div>
+  </div>
+
+  <!-- Custom Cursor -->
+  <div class="cursor"></div>
+  <div class="cursor-follower"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">MindDev</div>
+    <nav class="nav">
+      <a href="#inicio">Inicio</a>
+      <a href="#servicios">Servicios</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section id="inicio" class="hero">
+    <h1>Bienvenido al Reto Trainee Frontend</h1>
+    <p>Demuestra tus habilidades en HTML, CSS y JavaScript con diseño moderno y animaciones profesionales</p>
+    <button class="hero-btn" id="verMasBtn">Ver más</button>
+  </section>
+
+  <!-- Servicios -->
+  <section id="servicios" class="servicios">
+    <h2>Nuestros Servicios</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="icon">💻</div>
+        <h3>Desarrollo Web</h3>
+        <p>Construimos sitios modernos, responsivos y optimizados para ofrecer la mejor experiencia.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🎨</div>
+        <h3>Diseño UI/UX</h3>
+        <p>Creamos experiencias visuales atractivas, intuitivas y centradas en el usuario.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🚀</div>
+        <h3>Optimización</h3>
+        <p>Maximizamos el rendimiento y velocidad de carga para resultados excepcionales.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contacto -->
+  <section id="contacto" class="contacto">
+    <h2>Contáctanos</h2>
+    <form id="contactForm">
+      <input type="text" id="nombre" placeholder="Nombre completo" />
+      <input type="email" id="correo" placeholder="Correo electrónico" />
+      <textarea id="mensaje" placeholder="Tu mensaje"></textarea>
+      <button type="submit">Enviar Mensaje</button>
+    </form>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    © 2025 MindDev Perú - Julian Pinto
+  </footer>
+  <script src="/js/main.js"></script>
+</body>
+
+</html>
