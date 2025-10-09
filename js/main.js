@@ -1,203 +1,471 @@
-// ===== INICIALIZAR EMAILJS =====
-(function () {
-  emailjs.init("rBThFLmczEruHNUCo"); // Reemplaza con tu Public Key de EmailJS
-})();
+// ===== CONFIGURACIÓN =====
+const CONFIG = {
+  emailjs: {
+    publicKey: "rBThFLmczEruHNUCo",
+    serviceId: "service_7xjwn4e",
+    templateId: "template_ldv4uth",
+    recipientEmail: "jpdesarrollo808@gmail.com",
+  },
+  timings: {
+    preloaderDelay: 1000,
+    fadeOutDuration: 300,
+    cursorFollowDelay: 50, // Reducido para más fluidez
+  },
+  animations: {
+    heroDelay: 1.5,
+    heroStagger: 0.2,
+    cardStagger: 0.2,
+  },
+  breakpoints: {
+    desktop: 1024,
+  },
+  scroll: {
+    hideThreshold: 100,
+  },
+  lenis: {
+    duration: 1.2,
+    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    smoothWheel: true,
+    smoothTouch: false,
+  },
+};
 
-// ===== PRELOADER =====
-window.addEventListener("load", function () {
-  const preloader = document.getElementById("preloader");
-  const loader = document.getElementById("loader");
+// ===== MÓDULO: LENIS SMOOTH SCROLL =====
+const LenisModule = {
+  lenis: null,
 
-  setTimeout(() => {
-    loader.style.opacity = "0";
+  init() {
+    // Agregar clases necesarias al HTML
+    document.documentElement.classList.add("lenis", "lenis-smooth");
+
+    this.lenis = new Lenis(CONFIG.lenis);
+    this.setupRAF();
+    this.integrateWithGSAP();
+  },
+
+  setupRAF() {
+    const raf = (time) => {
+      this.lenis.raf(time);
+      requestAnimationFrame(raf);
+    };
+    requestAnimationFrame(raf);
+  },
+
+  integrateWithGSAP() {
+    this.lenis.on("scroll", ScrollTrigger.update);
+    gsap.ticker.add((time) => {
+      this.lenis.raf(time * 1000);
+    });
+    gsap.ticker.lagSmoothing(0);
+  },
+
+  scrollTo(target) {
+    this.lenis.scrollTo(target, { duration: 1.5 });
+  },
+};
+
+// ===== MÓDULO: EMAIL SERVICE =====
+const EmailService = {
+  init() {
+    emailjs.init(CONFIG.emailjs.publicKey);
+  },
+
+  async sendMessage(formData) {
+    const templateParams = {
+      name: formData.nombre,
+      email: formData.correo,
+      message: formData.mensaje,
+      title: "Nuevo mensaje desde la web",
+      to_email: CONFIG.emailjs.recipientEmail,
+      time: new Date().toLocaleString(),
+    };
+
+    return emailjs.send(
+      CONFIG.emailjs.serviceId,
+      CONFIG.emailjs.templateId,
+      templateParams
+    );
+  },
+};
+
+// ===== MÓDULO: PRELOADER =====
+const PreloaderModule = {
+  elements: {
+    preloader: null,
+    loader: null,
+  },
+
+  init() {
+    this.elements.preloader = document.getElementById("preloader");
+    this.elements.loader = document.getElementById("loader");
+    this.setupEventListeners();
+  },
+
+  setupEventListeners() {
+    window.addEventListener("load", () => this.hide());
+  },
+
+  hide() {
+    const { loader, preloader } = this.elements;
+    const { preloaderDelay, fadeOutDuration } = CONFIG.timings;
+
     setTimeout(() => {
-      preloader.style.opacity = "0";
+      loader.style.opacity = "0";
       setTimeout(() => {
-        preloader.style.display = "none";
-      }, 300);
-    }, 300);
-  }, 1000);
-});
+        preloader.style.opacity = "0";
+        setTimeout(() => {
+          preloader.style.display = "none";
+        }, fadeOutDuration);
+      }, fadeOutDuration);
+    }, preloaderDelay);
+  },
+};
 
-// ===== HAMBURGER MENU =====
-const hamburger = document.querySelector(".bars__menu");
-const nav = document.querySelector(".nav");
-const body = document.body;
-const navLinks = document.querySelectorAll(".nav a");
+// ===== MÓDULO: MENU DE NAVEGACIÓN =====
+const NavigationModule = {
+  elements: {
+    hamburger: null,
+    nav: null,
+    body: document.body,
+    navLinks: [],
+  },
 
-function toggleMenu() {
-  hamburger.classList.toggle("active");
-  nav.classList.toggle("active");
-  body.classList.toggle("no-scroll");
-}
+  init() {
+    this.elements.hamburger = document.querySelector(".bars__menu");
+    this.elements.nav = document.querySelector(".nav");
+    this.elements.navLinks = document.querySelectorAll(".nav a");
+    this.setupEventListeners();
+  },
 
-function closeMenu() {
-  hamburger.classList.remove("active");
-  nav.classList.remove("active");
-  body.classList.remove("no-scroll");
-}
-
-hamburger.addEventListener("click", toggleMenu);
-navLinks.forEach((link) => link.addEventListener("click", closeMenu));
-
-// ===== GSAP ANIMATIONS =====
-gsap.registerPlugin(ScrollTrigger);
-
-// Custom Cursor (solo desktop)
-if (window.innerWidth >= 1024) {
-  const cursor = document.querySelector(".cursor");
-  const cursorFollower = document.querySelector(".cursor-follower");
-
-  document.addEventListener("mousemove", (e) => {
-    cursor.style.left = e.clientX + "px";
-    cursor.style.top = e.clientY + "px";
-
-    setTimeout(() => {
-      cursorFollower.style.left = e.clientX + "px";
-      cursorFollower.style.top = e.clientY + "px";
-    }, 100);
-  });
-}
-
-// Hero animations
-gsap.to(".hero h1", {
-  opacity: 1,
-  y: 0,
-  duration: 1,
-  delay: 1.5,
-  ease: "power3.out",
-});
-gsap.to(".hero p", {
-  opacity: 1,
-  y: 0,
-  duration: 1,
-  delay: 1.7,
-  ease: "power3.out",
-});
-gsap.to(".hero-btn", {
-  opacity: 1,
-  y: 0,
-  duration: 1,
-  delay: 1.9,
-  ease: "power3.out",
-});
-
-// Cards animations
-gsap.utils.toArray(".card").forEach((card, index) => {
-  gsap.from(card, {
-    scrollTrigger: {
-      trigger: card,
-      start: "top 80%",
-      toggleActions: "play none none reverse",
-    },
-    opacity: 0,
-    y: 50,
-    duration: 0.8,
-    delay: index * 0.2,
-    ease: "power3.out",
-  });
-});
-
-// Form animation
-gsap.from("form", {
-  scrollTrigger: { trigger: "form", start: "top 80%" },
-  opacity: 0,
-  y: 50,
-  duration: 1,
-  ease: "power3.out",
-});
-
-// ===== SMOOTH SCROLL =====
-document.getElementById("verMasBtn").addEventListener("click", () => {
-  document.getElementById("servicios").scrollIntoView({ behavior: "smooth" });
-});
-
-// ===== FORM VALIDATION + EMAILJS =====
-document.getElementById("contactForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-
-  const nombre = document.getElementById("nombre").value.trim();
-  const correo = document.getElementById("correo").value.trim();
-  const mensaje = document.getElementById("mensaje").value.trim();
-
-  if (!nombre || !correo || !mensaje) {
-    Swal.fire({
-      icon: "error",
-      title: "¡Campos incompletos!",
-      text: "Por favor completa todos los campos del formulario.",
-      background: "#1a1f3a",
-      color: "#fff",
-      confirmButtonColor: "#00aaff",
+  setupEventListeners() {
+    this.elements.hamburger?.addEventListener("click", () => this.toggle());
+    this.elements.navLinks.forEach((link) => {
+      link.addEventListener("click", () => this.close());
     });
-    return;
-  }
+  },
 
-  if (!correo.includes("@")) {
-    Swal.fire({
-      icon: "warning",
-      title: "Correo inválido",
-      text: "Asegúrate de ingresar un correo electrónico válido.",
-      background: "#1a1f3a",
-      color: "#fff",
-      confirmButtonColor: "#00aaff",
+  toggle() {
+    this.elements.hamburger.classList.toggle("active");
+    this.elements.nav.classList.toggle("active");
+    this.elements.body.classList.toggle("no-scroll");
+  },
+
+  close() {
+    this.elements.hamburger.classList.remove("active");
+    this.elements.nav.classList.remove("active");
+    this.elements.body.classList.remove("no-scroll");
+  },
+};
+
+// ===== MÓDULO: CURSOR PERSONALIZADO =====
+const CursorModule = {
+  elements: {
+    cursor: null,
+    cursorFollower: null,
+  },
+  currentX: 0,
+  currentY: 0,
+  targetX: 0,
+  targetY: 0,
+
+  isDesktop() {
+    return window.innerWidth >= CONFIG.breakpoints.desktop;
+  },
+
+  init() {
+    if (!this.isDesktop()) return;
+
+    this.elements.cursor = document.querySelector(".cursor");
+    this.elements.cursorFollower = document.querySelector(".cursor-follower");
+    this.setupEventListeners();
+    this.animate();
+  },
+
+  setupEventListeners() {
+    document.addEventListener("mousemove", (e) => this.handleMouseMove(e));
+  },
+
+  handleMouseMove(e) {
+    this.targetX = e.clientX;
+    this.targetY = e.clientY;
+  },
+
+  animate() {
+    // Interpolación suave para el cursor principal
+    this.currentX += (this.targetX - this.currentX) * 0.3;
+    this.currentY += (this.targetY - this.currentY) * 0.3;
+
+    this.elements.cursor.style.transform = `translate(${this.currentX}px, ${this.currentY}px)`;
+    this.elements.cursorFollower.style.transform = `translate(${this.currentX}px, ${this.currentY}px)`;
+
+    requestAnimationFrame(() => this.animate());
+  },
+};
+
+// ===== MÓDULO: ANIMACIONES GSAP =====
+const AnimationModule = {
+  init() {
+    gsap.registerPlugin(ScrollTrigger);
+    this.animateHero();
+    this.animateCards();
+    this.animateForm();
+  },
+
+  animateHero() {
+    const { heroDelay, heroStagger } = CONFIG.animations;
+    const baseConfig = {
+      opacity: 1,
+      y: 0,
+      duration: 1,
+      ease: "power3.out",
+    };
+
+    gsap.to(".hero h1", { ...baseConfig, delay: heroDelay });
+    gsap.to(".hero p", { ...baseConfig, delay: heroDelay + heroStagger });
+    gsap.to(".hero-btn", {
+      ...baseConfig,
+      delay: heroDelay + heroStagger * 2,
     });
-    return;
-  }
+  },
 
-  Swal.fire({
-    title: "Enviando...",
-    text: "Por favor espera un momento.",
-    didOpen: () => Swal.showLoading(),
+  animateCards() {
+    const cards = gsap.utils.toArray(".card");
+    const { cardStagger } = CONFIG.animations;
+
+    cards.forEach((card, index) => {
+      gsap.from(card, {
+        scrollTrigger: {
+          trigger: card,
+          start: "top 80%",
+          toggleActions: "play none none reverse",
+        },
+        opacity: 0,
+        y: 50,
+        duration: 0.8,
+        delay: index * cardStagger,
+        ease: "power3.out",
+      });
+    });
+  },
+
+  animateForm() {
+    gsap.from("form", {
+      scrollTrigger: {
+        trigger: "form",
+        start: "top 80%",
+      },
+      opacity: 0,
+      y: 50,
+      duration: 1,
+      ease: "power3.out",
+    });
+  },
+};
+
+// ===== MÓDULO: SCROLL SUAVE =====
+const SmoothScrollModule = {
+  init() {
+    this.setupEventListeners();
+  },
+
+  setupEventListeners() {
+    const verMasBtn = document.getElementById("verMasBtn");
+    verMasBtn?.addEventListener("click", () => this.scrollToServices());
+  },
+
+  scrollToServices() {
+    const serviciosSection = document.getElementById("servicios");
+    if (serviciosSection) {
+      LenisModule.scrollTo(serviciosSection);
+    }
+  },
+};
+
+// ===== MÓDULO: VALIDACIÓN DE FORMULARIO =====
+const FormValidationModule = {
+  validateEmail(email) {
+    return email.includes("@");
+  },
+
+  validateRequired(value) {
+    return value.trim().length > 0;
+  },
+
+  validate(formData) {
+    if (
+      !this.validateRequired(formData.nombre) ||
+      !this.validateRequired(formData.correo) ||
+      !this.validateRequired(formData.mensaje)
+    ) {
+      return {
+        isValid: false,
+        error: {
+          icon: "error",
+          title: "¡Campos incompletos!",
+          text: "Por favor completa todos los campos del formulario.",
+        },
+      };
+    }
+
+    if (!this.validateEmail(formData.correo)) {
+      return {
+        isValid: false,
+        error: {
+          icon: "warning",
+          title: "Correo inválido",
+          text: "Asegúrate de ingresar un correo electrónico válido.",
+        },
+      };
+    }
+
+    return { isValid: true };
+  },
+};
+
+// ===== MÓDULO: NOTIFICACIONES =====
+const NotificationModule = {
+  baseConfig: {
     background: "#1a1f3a",
     color: "#fff",
-    allowOutsideClick: false,
-  });
+    confirmButtonColor: "#00aaff",
+  },
 
-  // ===== ENVÍO EMAILJS =====
-  emailjs
-    .send("service_7xjwn4e", "template_ldv4uth", {
-      name: nombre,
-      email: correo,
-      message: mensaje,
-      title: "Nuevo mensaje desde la web",
-      to_email: "jpdesarrollo808@gmail.com",
-      time: new Date().toLocaleString(),
-    })
-    .then(() => {
-      Swal.fire({
-        icon: "success",
-        title: "¡Mensaje enviado!",
-        text: "Gracias por contactarnos, te responderemos pronto.",
-        background: "#1a1f3a",
-        color: "#fff",
-        confirmButtonColor: "#00aaff",
-      });
-      document.getElementById("contactForm").reset();
-    })
-    .catch((error) => {
-      console.error("Error:", error);
-      Swal.fire({
-        icon: "error",
-        title: "Error al enviar",
-        text: "Hubo un problema al enviar tu mensaje. Intenta nuevamente.",
-        background: "#1a1f3a",
-        color: "#fff",
-        confirmButtonColor: "#00aaff",
-      });
+  showError(config) {
+    Swal.fire({ ...this.baseConfig, ...config });
+  },
+
+  showLoading() {
+    Swal.fire({
+      title: "Enviando...",
+      text: "Por favor espera un momento.",
+      didOpen: () => Swal.showLoading(),
+      ...this.baseConfig,
+      allowOutsideClick: false,
     });
-});
+  },
 
-// ===== HEADER HIDE ON SCROLL =====
-let lastScroll = 0;
-window.addEventListener("scroll", () => {
-  const header = document.querySelector("header");
-  const currentScroll = window.pageYOffset;
+  showSuccess() {
+    Swal.fire({
+      icon: "success",
+      title: "¡Mensaje enviado!",
+      text: "Gracias por contactarnos, te responderemos pronto.",
+      ...this.baseConfig,
+    });
+  },
 
-  if (currentScroll > lastScroll && currentScroll > 100) {
-    header.style.transform = "translateY(-100%)";
-  } else {
-    header.style.transform = "translateY(0)";
+  showSendError() {
+    Swal.fire({
+      icon: "error",
+      title: "Error al enviar",
+      text: "Hubo un problema al enviar tu mensaje. Intenta nuevamente.",
+      ...this.baseConfig,
+    });
+  },
+};
+
+// ===== MÓDULO: FORMULARIO DE CONTACTO =====
+const ContactFormModule = {
+  elements: {
+    form: null,
+  },
+
+  init() {
+    this.elements.form = document.getElementById("contactForm");
+    this.setupEventListeners();
+  },
+
+  setupEventListeners() {
+    this.elements.form?.addEventListener("submit", (e) => this.handleSubmit(e));
+  },
+
+  getFormData() {
+    return {
+      nombre: document.getElementById("nombre").value.trim(),
+      correo: document.getElementById("correo").value.trim(),
+      mensaje: document.getElementById("mensaje").value.trim(),
+    };
+  },
+
+  async handleSubmit(e) {
+    e.preventDefault();
+
+    const formData = this.getFormData();
+    const validation = FormValidationModule.validate(formData);
+
+    if (!validation.isValid) {
+      NotificationModule.showError(validation.error);
+      return;
+    }
+
+    NotificationModule.showLoading();
+
+    try {
+      await EmailService.sendMessage(formData);
+      NotificationModule.showSuccess();
+      this.elements.form.reset();
+    } catch (error) {
+      console.error("Error al enviar mensaje:", error);
+      NotificationModule.showSendError();
+    }
+  },
+};
+
+// ===== MÓDULO: HEADER SCROLL =====
+const HeaderScrollModule = {
+  lastScroll: 0,
+  elements: {
+    header: null,
+  },
+
+  init() {
+    this.elements.header = document.querySelector("header");
+    this.setupEventListeners();
+  },
+
+  setupEventListeners() {
+    window.addEventListener("scroll", () => this.handleScroll());
+  },
+
+  handleScroll() {
+    const currentScroll = window.pageYOffset;
+    const { hideThreshold } = CONFIG.scroll;
+
+    if (currentScroll > this.lastScroll && currentScroll > hideThreshold) {
+      this.hide();
+    } else {
+      this.show();
+    }
+
+    this.lastScroll = currentScroll;
+  },
+
+  hide() {
+    this.elements.header.style.transform = "translateY(-100%)";
+  },
+
+  show() {
+    this.elements.header.style.transform = "translateY(0)";
+  },
+};
+
+// ===== INICIALIZACIÓN DE LA APLICACIÓN =====
+class App {
+  static init() {
+    EmailService.init();
+    LenisModule.init(); // Inicializar Lenis primero
+    PreloaderModule.init();
+    NavigationModule.init();
+    CursorModule.init();
+    AnimationModule.init();
+    SmoothScrollModule.init();
+    ContactFormModule.init();
+    HeaderScrollModule.init();
   }
+}
 
-  lastScroll = currentScroll;
-});
+// Iniciar la aplicación cuando el DOM esté listo
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => App.init());
+} else {
+  App.init();
+}
