@@ -1,6 +1,6 @@
 # 🚀 Challenge Técnico Frontend Trainee - MindDev Perú
 
-Desarrollado por: **[Tu Nombre]**  
+Desarrollado por: **[Julian David Montenegro Pinto]**  
 Fecha: Octubre 2025  
 Posición: Frontend Trainee
 
