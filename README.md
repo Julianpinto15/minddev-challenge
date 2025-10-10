@@ -22,7 +22,7 @@ Posición: Frontend Trainee
 
 Página web responsiva desarrollada como parte del challenge técnico para la posición de Frontend Trainee en MindDev Perú. El proyecto incluye todas las funcionalidades solicitadas más características adicionales que mejoran la experiencia del usuario.
 
-**🔗 Demo en vivo:** [Agregar tu link de GitHub Pages]
+**🔗 Demo en vivo:** [https://minddev-challenge.netlify.app/]
 
 ---
 
