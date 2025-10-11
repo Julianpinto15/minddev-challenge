@@ -451,19 +451,19 @@ const HeaderScrollModule = {
 // ===== INICIALIZACIÓN DE LA APLICACIÓN =====
 class App {
   static init() {
-    EmailService.init();
-    LenisModule.init(); // Inicializar Lenis primero
-    PreloaderModule.init();
-    NavigationModule.init();
-    CursorModule.init();
-    AnimationModule.init();
-    SmoothScrollModule.init();
-    ContactFormModule.init();
-    HeaderScrollModule.init();
+    EmailService.init(); // Configurar EmailJS
+    LenisModule.init(); // Iniciar smooth scroll
+    PreloaderModule.init(); // Configurar preloader
+    NavigationModule.init(); // Configurar menú
+    CursorModule.init(); // Cursor personalizado
+    AnimationModule.init(); // Animaciones GSAP
+    SmoothScrollModule.init(); // Scroll del botón hero
+    ContactFormModule.init(); // Formulario
+    HeaderScrollModule.init(); // Comportamiento header
   }
 }
 
-// Iniciar la aplicación cuando el DOM esté listo
+// Esperar a que el DOM esté listo
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", () => App.init());
 } else {
