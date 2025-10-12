@@ -89,47 +89,58 @@ const EmailService = {
 };
 
 // ===== MÓDULO: PRELOADER =====
+// Este módulo gestiona la animación de carga inicial (preloader) antes de mostrar el sitio.
+
 const PreloaderModule = {
+  // Referencias a los elementos HTML usados en el preloader
   elements: {
     preloader: null,
     loader: null,
   },
 
+  // Inicializa el módulo asignando elementos y configurando eventos
   init() {
     this.elements.preloader = document.getElementById("preloader");
     this.elements.loader = document.getElementById("loader");
     this.setupEventListeners();
   },
 
+  // Escucha el evento 'load' del navegador para ocultar el preloader cuando la página esté lista
   setupEventListeners() {
     window.addEventListener("load", () => this.hide());
   },
 
+  // Controla la animación de salida del preloader con retardos y transiciones
   hide() {
     const { loader, preloader } = this.elements;
     const { preloaderDelay, fadeOutDuration } = CONFIG.timings;
 
+    // Espera el tiempo configurado antes de iniciar la animación
     setTimeout(() => {
-      loader.style.opacity = "0";
+      loader.style.opacity = "0"; // Desvanece el spinner interno
       setTimeout(() => {
-        preloader.style.opacity = "0";
+        preloader.style.opacity = "0"; // Desvanece el fondo del preloader
         setTimeout(() => {
-          preloader.style.display = "none";
+          preloader.style.display = "none"; // Finalmente lo oculta del DOM
         }, fadeOutDuration);
       }, fadeOutDuration);
     }, preloaderDelay);
   },
 };
 
-// ===== MÓDULO: MENU DE NAVEGACIÓN =====
+// ===== MÓDULO: MENÚ DE NAVEGACIÓN =====
+// Controla la apertura y cierre del menú responsive (hamburguesa) y el bloqueo del scroll en móviles.
+
 const NavigationModule = {
+  // Referencias a los elementos del DOM necesarios para el menú
   elements: {
-    hamburger: null,
-    nav: null,
-    body: document.body,
-    navLinks: [],
+    hamburger: null, // Icono del menú tipo hamburguesa
+    nav: null, // Contenedor principal del menú de navegación
+    body: document.body, // Referencia al <body> para controlar el scroll
+    navLinks: [], // Lista de enlaces dentro del menú
   },
 
+  // Inicializa el módulo: obtiene referencias y configura eventos
   init() {
     this.elements.hamburger = document.querySelector(".bars__menu");
     this.elements.nav = document.querySelector(".nav");
@@ -137,6 +148,7 @@ const NavigationModule = {
     this.setupEventListeners();
   },
 
+  // Asigna los listeners de clic para abrir/cerrar el menú y cerrar al hacer clic en un enlace
   setupEventListeners() {
     this.elements.hamburger?.addEventListener("click", () => this.toggle());
     this.elements.navLinks.forEach((link) => {
@@ -144,12 +156,14 @@ const NavigationModule = {
     });
   },
 
+  // Alterna el estado del menú (abrir/cerrar)
   toggle() {
     this.elements.hamburger.classList.toggle("active");
     this.elements.nav.classList.toggle("active");
-    this.elements.body.classList.toggle("no-scroll");
+    this.elements.body.classList.toggle("no-scroll"); // Evita que el fondo se desplace al abrir el menú
   },
 
+  // Cierra el menú y restaura el scroll
   close() {
     this.elements.hamburger.classList.remove("active");
     this.elements.nav.classList.remove("active");
@@ -203,16 +217,21 @@ const CursorModule = {
 };
 
 // ===== MÓDULO: ANIMACIONES GSAP =====
+// Gestiona las animaciones principales del sitio utilizando GSAP y ScrollTrigger.
+// Mejora la experiencia visual al animar el contenido cuando aparece en pantalla.
+
 const AnimationModule = {
+  // Inicializa el módulo y registra el plugin de scroll de GSAP
   init() {
     gsap.registerPlugin(ScrollTrigger);
-    this.animateHero();
-    this.animateCards();
-    this.animateForm();
+    this.animateHero(); // Animación de la sección principal (hero)
+    this.animateCards(); // Animación de las tarjetas (cards)
+    this.animateForm(); // Animación del formulario de contacto
   },
 
+  // Anima el contenido de la sección "hero" con una entrada suave y escalonada
   animateHero() {
-    const { heroDelay, heroStagger } = CONFIG.animations;
+    const { heroDelay, heroStagger } = CONFIG.animations; // Configuración global de tiempos
     const baseConfig = {
       opacity: 1,
       y: 0,
@@ -228,6 +247,7 @@ const AnimationModule = {
     });
   },
 
+  // Aplica animaciones a cada tarjeta conforme el usuario hace scroll
   animateCards() {
     const cards = gsap.utils.toArray(".card");
     const { cardStagger } = CONFIG.animations;
@@ -236,18 +256,19 @@ const AnimationModule = {
       gsap.from(card, {
         scrollTrigger: {
           trigger: card,
-          start: "top 80%",
+          start: "top 80%", // Inicia la animación cuando el card entra al 80% del viewport
           toggleActions: "play none none reverse",
         },
         opacity: 0,
         y: 50,
         duration: 0.8,
-        delay: index * cardStagger,
+        delay: index * cardStagger, // Pequeño desfase entre cards
         ease: "power3.out",
       });
     });
   },
 
+  // Anima la aparición del formulario al hacer scroll
   animateForm() {
     gsap.from("form", {
       scrollTrigger: {
@@ -364,20 +385,26 @@ const NotificationModule = {
 };
 
 // ===== MÓDULO: FORMULARIO DE CONTACTO =====
+// Gestiona el envío del formulario de contacto, validando los datos
+// y comunicándose con el servicio de correo (EmailService).
+
 const ContactFormModule = {
   elements: {
-    form: null,
+    form: null, // Referencia al formulario principal
   },
 
+  // Inicializa el módulo y configura los eventos necesarios
   init() {
     this.elements.form = document.getElementById("contactForm");
     this.setupEventListeners();
   },
 
+  // Escucha el evento "submit" del formulario
   setupEventListeners() {
     this.elements.form?.addEventListener("submit", (e) => this.handleSubmit(e));
   },
 
+  // Obtiene y limpia los valores ingresados por el usuario
   getFormData() {
     return {
       nombre: document.getElementById("nombre").value.trim(),
@@ -386,63 +413,80 @@ const ContactFormModule = {
     };
   },
 
+  // Maneja el proceso de envío del formulario
   async handleSubmit(e) {
     e.preventDefault();
 
     const formData = this.getFormData();
     const validation = FormValidationModule.validate(formData);
 
+    // Si la validación falla, muestra un mensaje de error
     if (!validation.isValid) {
       NotificationModule.showError(validation.error);
       return;
     }
 
+    // Muestra indicador de carga mientras se envía el mensaje
     NotificationModule.showLoading();
 
     try {
+      // Envía el mensaje usando EmailService
       await EmailService.sendMessage(formData);
-      NotificationModule.showSuccess();
-      this.elements.form.reset();
+      NotificationModule.showSuccess(); // Notifica éxito
+      this.elements.form.reset(); // Limpia el formulario
     } catch (error) {
       console.error("Error al enviar mensaje:", error);
-      NotificationModule.showSendError();
+      NotificationModule.showSendError(); // Notifica error
     }
   },
 };
 
 // ===== MÓDULO: HEADER SCROLL =====
+// Este módulo controla la visibilidad del header (barra superior) al hacer scroll.
+// Si el usuario baja, el header se oculta; si sube, vuelve a mostrarse.
+
 const HeaderScrollModule = {
+  // Guarda la última posición del scroll para detectar la dirección (sube o baja)
   lastScroll: 0,
+
+  // Elementos que usará el módulo
   elements: {
     header: null,
   },
 
+  // Inicializa el módulo: obtiene el header del DOM y activa los listeners
   init() {
     this.elements.header = document.querySelector("header");
     this.setupEventListeners();
   },
 
+  // Configura el evento de scroll para ejecutar la lógica cada vez que el usuario se desplaza
   setupEventListeners() {
     window.addEventListener("scroll", () => this.handleScroll());
   },
 
+  // Determina si el usuario está subiendo o bajando y muestra/oculta el header según corresponda
   handleScroll() {
-    const currentScroll = window.pageYOffset;
-    const { hideThreshold } = CONFIG.scroll;
+    const currentScroll = window.pageYOffset; // posición actual
+    const { hideThreshold } = CONFIG.scroll; // altura mínima antes de ocultar el header
 
+    // Si el usuario baja más allá del umbral, oculta el header
     if (currentScroll > this.lastScroll && currentScroll > hideThreshold) {
       this.hide();
     } else {
-      this.show();
+      this.show(); // Si sube, vuelve a mostrarlo
     }
 
+    // Actualiza el último valor de scroll
     this.lastScroll = currentScroll;
   },
 
+  // Aplica una transformación CSS para ocultar el header hacia arriba
   hide() {
     this.elements.header.style.transform = "translateY(-100%)";
   },
 
+  // Restaura la posición del header
   show() {
     this.elements.header.style.transform = "translateY(0)";
   },
